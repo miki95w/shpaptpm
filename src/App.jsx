@@ -768,19 +768,6 @@ export default function App() {
               </div>
             </div>
           </div>
-          <Pagination
-            totalItems={
-              stayTab === 'in_house'
-                ? inHouseStays.length
-                : stayTab === 'upcoming'
-                  ? upcomingStays.length
-                  : recentStays.length
-            }
-            pageSize={10}
-            currentPage={staysPage}
-            onPageChange={setStaysPage}
-            itemName="stays"
-          />
         </section>
 
         {/* Right Login Form Panel */}
@@ -849,19 +836,6 @@ export default function App() {
               <span>Need help? Contact support</span>
             </div>
           </div>
-          <Pagination
-            totalItems={
-              stayTab === 'in_house'
-                ? inHouseStays.length
-                : stayTab === 'upcoming'
-                  ? upcomingStays.length
-                  : recentStays.length
-            }
-            pageSize={10}
-            currentPage={staysPage}
-            onPageChange={setStaysPage}
-            itemName="stays"
-          />
         </section>
       </main>
     );
@@ -5437,19 +5411,6 @@ function InventoryView({
               );
             })}
           </div>
-          <Pagination
-            totalItems={
-              stayTab === 'in_house'
-                ? inHouseStays.length
-                : stayTab === 'upcoming'
-                  ? upcomingStays.length
-                  : recentStays.length
-            }
-            pageSize={10}
-            currentPage={staysPage}
-            onPageChange={setStaysPage}
-            itemName="stays"
-          />
         </section>
       )}
 
@@ -7218,19 +7179,6 @@ function AccessRolesView({
           <div style={{ padding: '12px 16px', background: '#fff', border: '1px solid #fed7aa', borderRadius: 6, marginTop: 12, fontSize: 12, color: '#7c2d12', lineHeight: 1.6 }}>
             <strong>What this resets:</strong> Permanently purges all test reservations, guest stay ledgers, recorded expenses, utility vouchers, and maintenance downtime records. Your property settings, apartments, inventory catalog, and staff credentials will remain completely safe.
           </div>
-          <Pagination
-            totalItems={
-              stayTab === 'in_house'
-                ? inHouseStays.length
-                : stayTab === 'upcoming'
-                  ? upcomingStays.length
-                  : recentStays.length
-            }
-            pageSize={10}
-            currentPage={staysPage}
-            onPageChange={setStaysPage}
-            itemName="stays"
-          />
         </section>
       )}
     </div>
@@ -11735,19 +11683,6 @@ function ReportsView({ data, property }) {
               </tbody>
             </table>
           </div>
-          <Pagination
-            totalItems={
-              stayTab === 'in_house'
-                ? inHouseStays.length
-                : stayTab === 'upcoming'
-                  ? upcomingStays.length
-                  : recentStays.length
-            }
-            pageSize={10}
-            currentPage={staysPage}
-            onPageChange={setStaysPage}
-            itemName="stays"
-          />
         </section>
       )}
 
@@ -12050,19 +11985,6 @@ function ReportsView({ data, property }) {
               </div>
             </div>
           </div>
-          <Pagination
-            totalItems={
-              stayTab === 'in_house'
-                ? inHouseStays.length
-                : stayTab === 'upcoming'
-                  ? upcomingStays.length
-                  : recentStays.length
-            }
-            pageSize={10}
-            currentPage={staysPage}
-            onPageChange={setStaysPage}
-            itemName="stays"
-          />
         </section>
       )}
     </div>
