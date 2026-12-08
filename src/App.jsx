@@ -3908,7 +3908,7 @@ function FinanceView({
               <small>Unsettled stay charges</small>
             </div>
             <div className="stat">
-              <span>Security Deposits Held</span>
+              <span>Held Deposit or ID</span>
               <strong style={{ color: '#2d6a4f' }}>
                 {formatMoney(totals.activeDeposits, property.currency)}
               </strong>
@@ -3948,7 +3948,7 @@ function FinanceView({
                     <th>Booking Reference</th>
                     <th>Guest Name</th>
                     <th>Outstanding Balance</th>
-                    <th>Deposit Held</th>
+                    <th>Held Deposit or ID</th>
                     <th>Account Status</th>
                     <th>Action</th>
                   </tr>
@@ -3966,7 +3966,15 @@ function FinanceView({
                             {formatMoney(bal, property.currency)}
                           </span>
                         </td>
-                        <td>{formatMoney(dep, property.currency)}</td>
+                        <td>
+                          {dep === 0 && (data?.reservations || []).find(r => r.id === acc.reservation_id)?.status === 'checked_out' ? (
+                            <span className="badge" style={{ background: '#dcfce7', color: '#166534', border: '1px solid #bbf7d0' }}>
+                              Returned
+                            </span>
+                          ) : (
+                            formatMoney(dep, property.currency)
+                          )}
+                        </td>
                         <td>
                           <span className={`badge ${bal > 0 ? 'dirty' : 'ready'}`}>
                             {bal > 0 ? 'Balance Due' : 'Fully Settled'}
@@ -11945,7 +11953,7 @@ function ReportsView({ data, property }) {
                   <strong>{formatMoney(kpis.roomRevenue, currency)}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #e2e8f0' }}>
-                  <span>Security Deposits Held (Escrow)</span>
+                  <span>Held Deposit or ID (Escrow)</span>
                   <span style={{ color: '#64748b' }}>Held Separately</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #e2e8f0' }}>
