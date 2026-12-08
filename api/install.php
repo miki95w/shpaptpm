@@ -10,6 +10,23 @@ error_reporting(E_ALL);
 $configFile = __DIR__ . '/config.php';
 $schemaFile = dirname(__DIR__) . '/schema.sql';
 
+// Security guard: block installer if application is already configured and has users
+if (file_exists($configFile)) {
+    require_once $configFile;
+    if (defined('DB_NAME') && DB_NAME !== 'solta_pms' && defined('DB_USER') && DB_USER !== 'solta_user') {
+        try {
+            $checkPdo = new PDO("mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, DB_PASS);
+            $userCount = (int)$checkPdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+            if ($userCount > 0) {
+                http_response_code(403);
+                die('403 Forbidden: Solta PMS is already installed. Remove or restrict api/install.php in production.');
+            }
+        } catch (Throwable $e) {
+            // Allow installer if DB is not yet migrated
+        }
+    }
+}
+
 $installed = false;
 $error = '';
 $logs = [];
