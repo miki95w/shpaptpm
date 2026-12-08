@@ -2875,6 +2875,9 @@ function ApartmentsView({
               const overstayInfo = getUnitOverstayInfo(unit, reservations);
               const activeRes = overstayInfo?.reservation || reservations.find(r => r.unit_id === unit.id && (r.status === 'checked_in' || r.status === 'confirmed'));
               const effectiveMode = getUnitEffectiveMode(unit);
+              const hasEarlyBooking = Boolean(
+                unit.occupied && reservations.some(r => r.unit_id === unit.id && (r.status === 'confirmed' || r.status === 'pending_approval'))
+              );
 
               // Active maintenance record if applicable
               const activeMaint = maintenanceRecords.find(m => m.unit_id === unit.id && m.status === 'in_progress');
@@ -2906,6 +2909,15 @@ function ApartmentsView({
                         <span>
                           {effectiveMode === 'ready' ? 'Ready' : effectiveMode === 'occupied' ? 'Occupied' : effectiveMode === 'booked' ? 'Booked' : 'Maintenance'}
                         </span>
+                      </span>
+                    )}
+                    {hasEarlyBooking && (
+                      <span
+                        className="apartment-mode-badge booked"
+                        style={{ position: 'absolute', top: 10, right: 10, background: '#f5f3ff', color: '#6d28d9', border: '1px solid #ddd6fe' }}
+                      >
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#7c3aed' }}></span>
+                        <span>Early Booked</span>
                       </span>
                     )}
                     <span className="unitphoto-caption">Click to view specifications</span>
