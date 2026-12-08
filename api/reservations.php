@@ -33,6 +33,14 @@ try {
             jsonError('Guest name and apartment are required', 400);
         }
 
+        // Enforce early-booking-only rule when apartment is currently occupied
+        $stmtOcc = $db->prepare("SELECT code, occupied FROM units WHERE id = ? LIMIT 1");
+        $stmtOcc->execute([$unitId]);
+        $targetUnit = $stmtOcc->fetch();
+        if ($targetUnit && (int)$targetUnit['occupied'] === 1 && empty($input['isEarlyBooking'])) {
+            jsonError("Apartment {$targetUnit['code']} is currently occupied. Early booking only unless the current guest is checked out.", 400);
+        }
+
         // Auto ensure table columns exist
         try {
             $db->exec("ALTER TABLE reservations ADD COLUMN payment_terms VARCHAR(50) NOT NULL DEFAULT 'upfront'");
