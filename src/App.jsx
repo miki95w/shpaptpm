@@ -4639,20 +4639,30 @@ function StayAccountsView({ accounts, property, onOpenStayAccount, onDeleteAccou
                 <th>Reference</th>
                 <th>Guest</th>
                 <th>Balance</th>
-                <th>Held Deposit</th>
+                <th>Held Deposit or ID</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {pagedAccounts.map(acc => (
-                <tr key={acc.id}>
+                <tr
+                  key={acc.id}
+                  onClick={() => onOpenStayAccount(acc)}
+                  style={{ cursor: 'pointer' }}
+                >
                   <td><strong>{acc.reference}</strong></td>
                   <td>{acc.guest_name}</td>
                   <td>{formatMoney(acc.balance, property.currency)}</td>
                   <td>{formatMoney(acc.deposit, property.currency)}</td>
                   <td>
                     <div style={{ display: 'inline-flex', gap: 6 }}>
-                      <button className="small secondary" onClick={() => onOpenStayAccount(acc)}>
+                      <button
+                        className="small secondary"
+                        onClick={e => {
+                          e.stopPropagation();
+                          onOpenStayAccount(acc);
+                        }}
+                      >
                         Open ledger
                       </button>
                       {isAdmin && onDeleteAccount && (
@@ -4660,7 +4670,10 @@ function StayAccountsView({ accounts, property, onOpenStayAccount, onDeleteAccou
                           className="small secondary"
                           style={{ color: '#b91c1c' }}
                           title="Delete stay account (Admin only)"
-                          onClick={() => onDeleteAccount(acc)}
+                          onClick={e => {
+                            e.stopPropagation();
+                            onDeleteAccount(acc);
+                          }}
                         >
                           <Trash2 size={13} />
                         </button>
