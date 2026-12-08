@@ -306,6 +306,28 @@ try {
         jsonResponse(['ok' => true, 'id' => $chkId]);
     }
 
+    // Update arrival & departure dates
+    if ($action === 'dates') {
+        $newArr = trim($input['arrival'] ?? '');
+        $newDep = trim($input['departure'] ?? '');
+        if (empty($newArr) || empty($newDep)) {
+            jsonError('Both arrival and departure dates are required', 400);
+        }
+        if (strtotime($newDep) <= strtotime($newArr)) {
+            jsonError('Departure date must be after arrival date', 400);
+        }
+
+        $db->prepare("UPDATE reservations SET arrival = ?, departure = ? WHERE id = ?")
+           ->execute([$newArr, $newDep, $resId]);
+
+        logAudit($reservation['property_id'], 'reservation.dates_updated', $user['name'], [
+            'reference' => $reservation['reference'],
+            'arrival' => $newArr,
+            'departure' => $newDep
+        ]);
+        jsonResponse(['ok' => true]);
+    }
+
     // Extend stay
     if ($action === 'extend') {
         $newDep = $input['departure'] ?? '';

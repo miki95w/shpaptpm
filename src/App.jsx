@@ -477,8 +477,8 @@ export default function App() {
   const [properties, setProperties] = useState([]);
   const [propertyId, setPropertyId] = useState('');
   const [loading, setLoading] = useState(true);
-  const [loginEmail, setLoginEmail] = useState('admin@gmail.com');
-  const [loginPassword, setLoginPassword] = useState('admin123');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -784,7 +784,7 @@ export default function App() {
                   <input
                     type="email"
                     required
-                    placeholder="admin@gmail.com"
+                    placeholder="Enter your email"
                     value={loginEmail}
                     onChange={e => setLoginEmail(e.target.value)}
                     className="login-input"
@@ -1116,6 +1116,7 @@ export default function App() {
               onCheckIn={res => handleCheckIn(res)}
               onCheckOut={res => handleCheckOut(res)}
               onExtend={res => openExtendDialog(res)}
+              onEditDates={res => openEditDatesDialog(res)}
               onCancel={res => handleCancel(res)}
               onApprove={res => handleApproveBooking(res)}
               onReject={res => handleRejectBooking(res)}
@@ -1242,7 +1243,7 @@ export default function App() {
 
           {/* FOOTER */}
           <footer className="pagefooter">
-            <span>SOLTA HOTEL APARTMENT · Powered by Fergami</span>
+            <span>SOLTA HOTEL APARTMENT</span>
             <span>{currentProperty.timezone} · {new Date().toLocaleTimeString()}</span>
           </footer>
         </div>
@@ -1522,6 +1523,23 @@ export default function App() {
       submit: async values => {
         await apiCall(`/reservations/${res.id}/extend`, 'POST', values);
         return 'Stay extended';
+      }
+    });
+  }
+
+  function openEditDatesDialog(res) {
+    const arrVal = res.arrival ? String(res.arrival).slice(0, 10) : '';
+    const depVal = res.departure ? String(res.departure).slice(0, 10) : '';
+    setActiveDialog({
+      title: `Edit Stay Dates · ${res.reference}`,
+      description: `Guest: ${res.guest_name} (${res.unit_code || 'Unit'})`,
+      fields: [
+        { name: 'arrival', label: 'Arrival Date', type: 'date', defaultValue: arrVal, required: true },
+        { name: 'departure', label: 'Departure Date', type: 'date', defaultValue: depVal, required: true }
+      ],
+      submit: async values => {
+        await apiCall(`/reservations/${res.id}/dates`, 'POST', values);
+        return 'Arrival and departure dates updated';
       }
     });
   }
@@ -3328,6 +3346,7 @@ function BookingsView({
   onCheckIn,
   onCheckOut,
   onExtend,
+  onEditDates,
   onCancel,
   onApprove,
   onReject,
@@ -3499,6 +3518,11 @@ function BookingsView({
                             <button className="small secondary" onClick={() => onExtend(res)}>
                               Extend
                             </button>
+                            {onEditDates && (
+                              <button className="small secondary" onClick={() => onEditDates(res)}>
+                                Edit dates
+                              </button>
+                            )}
                             <button className="small secondary" onClick={() => onCancel(res)}>
                               Cancel
                             </button>
@@ -3515,6 +3539,11 @@ function BookingsView({
                             <button className="small secondary" onClick={() => onExtend(res)}>
                               Extend
                             </button>
+                            {onEditDates && (
+                              <button className="small secondary" onClick={() => onEditDates(res)}>
+                                Edit dates
+                              </button>
+                            )}
                           </>
                         )}
                         {isAdmin && onDeleteReservation && (
