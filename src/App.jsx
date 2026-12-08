@@ -8877,7 +8877,47 @@ function RoomDetailsModal({ unit, property, reservations = [], tasks = [], onClo
               <div className="room-col">
                 {/* Operational Status */}
                 <div className="room-section-card">
-                  <h3>Operational Status</h3>
+                  <div className="section-head-edit">
+                    <h3>Operational Status</h3>
+                    <select
+                      aria-label="Change operational status"
+                      value={
+                        currentUnit.readiness === 'maintenance'
+                          ? 'maintenance'
+                          : currentUnit.occupied
+                            ? 'occupied'
+                            : 'ready'
+                      }
+                      onChange={async e => {
+                        const newMode = e.target.value;
+                        try {
+                          await apiCall('/units/mode', 'POST', {
+                            unitId: currentUnit.id,
+                            mode: newMode,
+                            propertyId: currentUnit.property_id
+                          });
+                          showToast && showToast(`${currentUnit.code} marked as ${newMode.toUpperCase()}`);
+                          refreshData && refreshData();
+                        } catch (err) {
+                          showToast && showToast(err.message || 'Failed to update status', 'error');
+                        }
+                      }}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: 6,
+                        border: '1px solid #cbd5e1',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        background: '#ffffff',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <option value="ready">Ready (Vacant)</option>
+                      <option value="occupied">Occupied</option>
+                      <option value="booked">Booked</option>
+                      <option value="maintenance">Under Maintenance</option>
+                    </select>
+                  </div>
                   <div className="status-timeline">
                     <div className="status-row">
                       <span className="muted">Occupancy:</span>
