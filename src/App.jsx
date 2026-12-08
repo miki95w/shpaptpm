@@ -415,7 +415,7 @@ function SearchableSelect({
           aria-hidden="true"
           required
           value={value || ''}
-          onChange={() => {}}
+          onChange={() => { }}
           style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', height: 0, width: 0 }}
         />
       )}
@@ -1488,6 +1488,10 @@ export default function App() {
         }
       ],
       submit: async values => {
+        const targetUnit = (data?.units || []).find(u => u.id === values.unitId);
+        if (targetUnit && targetUnit.occupied && !values.isEarlyBooking) {
+          throw new Error(`Apartment ${targetUnit.code} is currently occupied. Early booking only unless the current guest is checked out.`);
+        }
         const resp = await apiCall('/reservations', 'POST', { ...values, propertyId });
         if (resp && resp.status === 'pending_approval') {
           return 'Early booking submitted and awaiting executive approval.';
@@ -1805,10 +1809,10 @@ export default function App() {
         );
         const updated = exists
           ? perms.map(rp =>
-              rp.role_id === selectedRoleForPerms && rp.permission_code === code
-                ? { ...rp, enabled }
-                : rp
-            )
+            rp.role_id === selectedRoleForPerms && rp.permission_code === code
+              ? { ...rp, enabled }
+              : rp
+          )
           : [...perms, { role_id: selectedRoleForPerms, permission_code: code, enabled }];
         return {
           ...prev,
