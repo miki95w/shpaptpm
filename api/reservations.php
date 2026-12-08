@@ -288,6 +288,17 @@ try {
     if ($action === 'check-out') {
         $db->prepare("UPDATE reservations SET status = 'checked_out', checked_out_at = NOW() WHERE id = ?")->execute([$resId]);
         $db->prepare("UPDATE units SET occupied = 0, readiness = 'dirty' WHERE id = ?")->execute([$reservation['unit_id']]);
+
+        // Return held security deposit / ID upon checkout
+        $stmtAcc = $db->prepare("SELECT id, deposit FROM stay_accounts WHERE reservation_id = ? LIMIT 1");
+        $stmtAcc->execute([$resId]);
+        $acc = $stmtAcc->fetch();
+        if ($acc && floatval($acc['deposit']) > 0) {
+            $returnedAmt = floatval($acc['deposit']);
+            $db->prepare("UPDATE stay_accounts SET deposit = 0 WHERE id = ?")->execute([$acc['id']]);
+            $db->prepare("INSERT INTO stay_account_entries (id, account_id, kind, amount, description, actor, created_at) VALUES (?, ?, 'refund', ?, ?, ?, NOW())")
+               ->execute([generateUuid(), $acc['id'], $returnedAmt, 'Held deposit / ID returned upon checkout', $user['name']]);
+        }
         
         // Auto-generate housekeeping turnaround task
         $taskId = generateUuid();
