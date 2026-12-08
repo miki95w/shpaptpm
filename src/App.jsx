@@ -1262,18 +1262,23 @@ export default function App() {
         />
       )}
 
-      {selectedStayAccount && (
-        <StayAccountModal
-          account={data?.accounts?.find(a => a.id === selectedStayAccount.id) || selectedStayAccount}
-          currency={currentProperty.currency}
-          reservation={(data?.reservations || []).find(r => r.id === selectedStayAccount.reservation_id)}
-          paymentMethods={data?.paymentMethods || []}
-          onClose={() => setSelectedStayAccount(null)}
-          onRecordPayment={handleRecordInstallmentPayment}
-          showToast={showToast}
-          refreshData={loadData}
-        />
-      )}
+      {selectedStayAccount && (() => {
+        const linkedRes = (data?.reservations || []).find(r => r.id === selectedStayAccount.reservation_id);
+        const linkedUnit = linkedRes ? (data?.units || []).find(u => u.id === linkedRes.unit_id) : null;
+        return (
+          <StayAccountModal
+            account={data?.accounts?.find(a => a.id === selectedStayAccount.id) || selectedStayAccount}
+            currency={currentProperty.currency}
+            reservation={linkedRes}
+            unit={linkedUnit}
+            paymentMethods={data?.paymentMethods || []}
+            onClose={() => setSelectedStayAccount(null)}
+            onRecordPayment={handleRecordInstallmentPayment}
+            showToast={showToast}
+            refreshData={loadData}
+          />
+        );
+      })()}
 
       {inspectionData && (
         <InspectionModal
@@ -7292,6 +7297,7 @@ function StayAccountModal({
   account,
   currency,
   reservation,
+  unit,
   paymentMethods = [],
   onClose,
   onRecordPayment,
@@ -7322,6 +7328,14 @@ function StayAccountModal({
   const totalPaid = (account.entries || [])
     .filter(e => e.kind === 'payment')
     .reduce((sum, e) => sum + Number(e.amount), 0);
+
+  const stayNights = (() => {
+    if (!reservation?.arrival || !reservation?.departure) return 0;
+    const diff = new Date(reservation.departure).getTime() - new Date(reservation.arrival).getTime();
+    return Math.max(1, Math.ceil(diff / 86400000));
+  })();
+  const roomRate = Number(unit?.nightly_rate || 0) || (stayNights > 0 ? (totalContract || Number(reservation?.total_contract_amount || 0)) / stayNights : 0);
+  const contractAmount = totalContract || Number(reservation?.total_contract_amount || 0) || Number(account.balance || 0);
 
   const openPayForm = (inst) => {
     const remaining = Math.max(0, Number(inst.amount) - (Number(inst.paid_amount) || 0));
@@ -7375,6 +7389,56 @@ function StayAccountModal({
             <X size={20} />
           </button>
         </header>
+
+        {/* Guest Info, Staying Duration & Calculation Breakdown */}
+        <div
+          style={{
+            background: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: 12,
+            padding: '14px 16px',
+            marginTop: 14,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: '12px 16px'
+          }}
+        >
+          <div>
+            <small className="muted" style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Guest</small>
+            <strong style={{ fontSize: 14 }}>{account.guest_name || reservation?.guest_name || '—'}</strong>
+            {reservation?.guest_phone && (
+              <div className="muted" style={{ fontSize: 12 }}>{reservation.guest_phone}</div>
+            )}
+          </div>
+          <div>
+            <small className="muted" style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Apartment &amp; Source</small>
+            <strong style={{ fontSize: 14 }}>
+              {reservation?.unit_code || '—'}
+              {unit?.category ? ` · ${unit.category}` : ''}
+            </strong>
+            <div className="muted" style={{ fontSize: 12 }}>
+              {reservation?.source || 'Direct'} · {reservation?.status || 'active'}
+            </div>
+          </div>
+          <div>
+            <small className="muted" style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Staying Duration</small>
+            <strong style={{ fontSize: 14 }}>
+              {stayNights > 0 ? `${stayNights} ${stayNights === 1 ? 'night' : 'nights'}` : '—'}
+            </strong>
+            <div className="muted" style={{ fontSize: 12 }}>
+              {reservation?.arrival ? formatDate(reservation.arrival) : '—'} → {reservation?.departure ? formatDate(reservation.departure) : '—'}
+            </div>
+          </div>
+          <div>
+            <small className="muted" style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Room Calculation</small>
+            <strong style={{ fontSize: 14 }}>{formatMoney(contractAmount, currency)}</strong>
+            <div className="muted" style={{ fontSize: 12 }}>
+              {stayNights > 0 && roomRate > 0
+                ? `${stayNights} nights × ${formatMoney(roomRate, currency)}/night`
+                : `${reservation?.rental_type || 'Standard'} rate`}
+            </div>
+          </div>
+        </div>
 
         {/* Guest & Contract Summary Header Cards */}
         <div className="folio-metric-grid" style={{ margin: '14px 0 18px' }}>
