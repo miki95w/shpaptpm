@@ -66,6 +66,11 @@ import {
 } from 'lucide-react';
 
 const API_BASE = '/api';
+let csrfToken = '';
+
+export function setCsrfToken(token) {
+  csrfToken = token || '';
+}
 
 // Safe UUID generator compatible with both HTTPS secure contexts and plain HTTP / IP access
 function generateUuid() {
@@ -86,6 +91,9 @@ async function apiCall(endpoint, method = 'GET', body = null) {
   };
   if (method !== 'GET') {
     headers['Idempotency-Key'] = generateUuid();
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
   }
 
   const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -523,6 +531,7 @@ export default function App() {
     setLoading(true);
     try {
       const res = await apiCall('/me');
+      if (res?.csrfToken) setCsrfToken(res.csrfToken);
       setCurrentUser(res.user);
       setProperties(res.properties || []);
       if (res.properties && res.properties.length > 0) {
@@ -592,8 +601,10 @@ export default function App() {
     setLoggingIn(true);
     setLoginError('');
     try {
-      await apiCall('/login', 'POST', { email: loginEmail.trim(), password: loginPassword });
+      const loginResp = await apiCall('/login', 'POST', { email: loginEmail.trim(), password: loginPassword });
+      if (loginResp?.csrfToken) setCsrfToken(loginResp.csrfToken);
       const auth = await apiCall('/me');
+      if (auth?.csrfToken) setCsrfToken(auth.csrfToken);
       if (!auth || !auth.user) {
         throw new Error('Signed in successfully, but session could not be established. Please check browser cookies or server sessions.');
       }

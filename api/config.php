@@ -125,6 +125,14 @@ function requireAuth() {
     if (!$user) {
         jsonError('Please sign in', 401);
     }
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        $sessionToken = $_SESSION['csrf_token'] ?? '';
+        $headerToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        if (!empty($sessionToken) && (empty($headerToken) || !hash_equals($sessionToken, $headerToken))) {
+            jsonError('Invalid or missing CSRF token. Please refresh the page.', 403);
+        }
+    }
     return $user;
 }
 

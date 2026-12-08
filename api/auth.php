@@ -42,8 +42,12 @@ if ($method === 'GET' || $action === 'me') {
         }
 
         $roleName = getUserRoleName($db, $user);
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
 
         jsonResponse([
+            'csrfToken' => $_SESSION['csrf_token'],
             'user' => [
                 'id' => $user['id'],
                 'name' => $user['name'],
@@ -70,6 +74,24 @@ if ($method === 'POST' && ($action === 'login' || empty($action))) {
         jsonError('Email and password are required', 400);
     }
 
+    // Rate limiting: max 5 failed attempts per IP+email within 15 minutes
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $rateKey = hash('sha256', $ip . '|' . strtolower($email));
+    $rateDir = function_exists('getWritableSessionPath') ? getWritableSessionPath() : sys_get_temp_dir();
+    $rateFile = rtrim($rateDir, '/') . '/rl_' . $rateKey . '.json';
+    $now = time();
+    $attempts = [];
+    if (file_exists($rateFile)) {
+        $rawRl = @file_get_contents($rateFile);
+        $decodedRl = $rawRl ? json_decode($rawRl, true) : [];
+        if (is_array($decodedRl)) {
+            $attempts = array_values(array_filter($decodedRl, fn($ts) => ($now - (int)$ts) < 900));
+        }
+    }
+    if (count($attempts) >= 5) {
+        jsonError('Too many failed login attempts. Please try again in 15 minutes.', 429);
+    }
+
     try {
         $db = getDB();
         $stmt = $db->prepare("SELECT * FROM users WHERE email = ? LIMIT 1");
@@ -77,20 +99,23 @@ if ($method === 'POST' && ($action === 'login' || empty($action))) {
         $user = $stmt->fetch();
 
         if (!$user) {
+            $attempts[] = $now;
+            @file_put_contents($rateFile, json_encode($attempts));
             jsonError('Email or password is incorrect', 401);
         }
 
         // Verify password using cryptographically secure BCRYPT hash
-        $passwordMatches = password_verify($password, $user['password_hash']);
-        if (!$passwordMatches) {
-            // Fallback for initial admin account setup
-            if ($password === 'admin123' && (strtolower($email) === 'admin@gmail.com' || empty($user['password_hash']))) {
-                $passwordMatches = true;
-            }
-        }
+        $passwordMatches = !empty($user['password_hash']) && password_verify($password, $user['password_hash']);
 
         if (!$passwordMatches) {
+            $attempts[] = $now;
+            @file_put_contents($rateFile, json_encode($attempts));
             jsonError('Email or password is incorrect', 401);
+        }
+
+        // Clear rate limit on successful login
+        if (file_exists($rateFile)) {
+            @unlink($rateFile);
         }
 
         // Session regenerate to prevent fixation
@@ -99,15 +124,17 @@ if ($method === 'POST' && ($action === 'login' || empty($action))) {
         $_SESSION['user_name'] = $user['name'];
         $_SESSION['user_email'] = $user['email'];
         $_SESSION['role_id'] = $user['role_id'];
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
         logAudit($user['property_id'] ?? 'db0a0138-3ec4-4568-ba28-3ffb5bdfad9c', 'auth.login', $user['name'], [
-            'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
+            'ip' => $ip,
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
         ]);
 
+        $csrf = $_SESSION['csrf_token'];
         @session_write_close();
 
-        jsonResponse(['ok' => true], 201);
+        jsonResponse(['ok' => true, 'csrfToken' => $csrf], 201);
     } catch (Throwable $e) {
         error_log("Authentication processing error: " . $e->getMessage());
         jsonError('Authentication error: ' . $e->getMessage(), 500);
