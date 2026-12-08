@@ -757,6 +757,19 @@ export default function App() {
               </div>
             </div>
           </div>
+          <Pagination
+            totalItems={
+              stayTab === 'in_house'
+                ? inHouseStays.length
+                : stayTab === 'upcoming'
+                  ? upcomingStays.length
+                  : recentStays.length
+            }
+            pageSize={10}
+            currentPage={staysPage}
+            onPageChange={setStaysPage}
+            itemName="stays"
+          />
         </section>
 
         {/* Right Login Form Panel */}
@@ -825,6 +838,19 @@ export default function App() {
               <span>Need help? Contact support</span>
             </div>
           </div>
+          <Pagination
+            totalItems={
+              stayTab === 'in_house'
+                ? inHouseStays.length
+                : stayTab === 'upcoming'
+                  ? upcomingStays.length
+                  : recentStays.length
+            }
+            pageSize={10}
+            currentPage={staysPage}
+            onPageChange={setStaysPage}
+            itemName="stays"
+          />
         </section>
       </main>
     );
@@ -2034,6 +2060,7 @@ function OverviewView({
   onMarkReady
 }) {
   const [stayTab, setStayTab] = useState('in_house'); // 'in_house', 'upcoming', 'recent'
+  const [staysPage, setStaysPage] = useState(1);
 
   const units = data?.units || [];
   const reservations = data?.reservations || [];
@@ -2406,7 +2433,7 @@ function OverviewView({
               <button
                 type="button"
                 className={`small ${stayTab === 'in_house' ? '' : 'secondary'}`}
-                onClick={() => setStayTab('in_house')}
+                onClick={() => { setStayTab('in_house'); setStaysPage(1); }}
                 style={{ borderRadius: 6 }}
               >
                 In-House ({inHouseStays.length})
@@ -2414,7 +2441,7 @@ function OverviewView({
               <button
                 type="button"
                 className={`small ${stayTab === 'upcoming' ? '' : 'secondary'}`}
-                onClick={() => setStayTab('upcoming')}
+                onClick={() => { setStayTab('upcoming'); setStaysPage(1); }}
                 style={{ borderRadius: 6 }}
               >
                 Arrivals ({upcomingStays.length})
@@ -2422,7 +2449,7 @@ function OverviewView({
               <button
                 type="button"
                 className={`small ${stayTab === 'recent' ? '' : 'secondary'}`}
-                onClick={() => setStayTab('recent')}
+                onClick={() => { setStayTab('recent'); setStaysPage(1); }}
                 style={{ borderRadius: 6 }}
               >
                 Departures ({recentStays.length})
@@ -2431,7 +2458,7 @@ function OverviewView({
           </div>
 
           <div style={{ padding: '8px 0' }}>
-            {stayTab === 'in_house' && inHouseStays.map(r => {
+            {stayTab === 'in_house' && inHouseStays.slice((staysPage - 1) * 10, staysPage * 10).map(r => {
               const unit = units.find(u => u.id === r.unit_id || u.code === r.unit_code);
               const overstayInfo = unit ? getUnitOverstayInfo(unit, reservations) : null;
               return (
@@ -2471,7 +2498,7 @@ function OverviewView({
               );
             })}
 
-            {stayTab === 'upcoming' && upcomingStays.map(r => (
+            {stayTab === 'upcoming' && upcomingStays.slice((staysPage - 1) * 10, staysPage * 10).map(r => (
               <div key={r.id} className="overview-stay-row">
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2496,7 +2523,7 @@ function OverviewView({
               </div>
             ))}
 
-            {stayTab === 'recent' && recentStays.map(r => (
+            {stayTab === 'recent' && recentStays.slice((staysPage - 1) * 10, staysPage * 10).map(r => (
               <div key={r.id} className="overview-stay-row">
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2520,6 +2547,19 @@ function OverviewView({
                 </p>
               )}
           </div>
+          <Pagination
+            totalItems={
+              stayTab === 'in_house'
+                ? inHouseStays.length
+                : stayTab === 'upcoming'
+                  ? upcomingStays.length
+                  : recentStays.length
+            }
+            pageSize={10}
+            currentPage={staysPage}
+            onPageChange={setStaysPage}
+            itemName="stays"
+          />
         </section>
 
         {/* Right Column: Housekeeping & Turnaround Pulse */}
@@ -5349,6 +5389,19 @@ function InventoryView({
               );
             })}
           </div>
+          <Pagination
+            totalItems={
+              stayTab === 'in_house'
+                ? inHouseStays.length
+                : stayTab === 'upcoming'
+                  ? upcomingStays.length
+                  : recentStays.length
+            }
+            pageSize={10}
+            currentPage={staysPage}
+            onPageChange={setStaysPage}
+            itemName="stays"
+          />
         </section>
       )}
 
@@ -7117,6 +7170,19 @@ function AccessRolesView({
           <div style={{ padding: '12px 16px', background: '#fff', border: '1px solid #fed7aa', borderRadius: 6, marginTop: 12, fontSize: 12, color: '#7c2d12', lineHeight: 1.6 }}>
             <strong>What this resets:</strong> Permanently purges all test reservations, guest stay ledgers, recorded expenses, utility vouchers, and maintenance downtime records. Your property settings, apartments, inventory catalog, and staff credentials will remain completely safe.
           </div>
+          <Pagination
+            totalItems={
+              stayTab === 'in_house'
+                ? inHouseStays.length
+                : stayTab === 'upcoming'
+                  ? upcomingStays.length
+                  : recentStays.length
+            }
+            pageSize={10}
+            currentPage={staysPage}
+            onPageChange={setStaysPage}
+            itemName="stays"
+          />
         </section>
       )}
     </div>
@@ -11621,6 +11687,19 @@ function ReportsView({ data, property }) {
               </tbody>
             </table>
           </div>
+          <Pagination
+            totalItems={
+              stayTab === 'in_house'
+                ? inHouseStays.length
+                : stayTab === 'upcoming'
+                  ? upcomingStays.length
+                  : recentStays.length
+            }
+            pageSize={10}
+            currentPage={staysPage}
+            onPageChange={setStaysPage}
+            itemName="stays"
+          />
         </section>
       )}
 
@@ -11923,6 +12002,19 @@ function ReportsView({ data, property }) {
               </div>
             </div>
           </div>
+          <Pagination
+            totalItems={
+              stayTab === 'in_house'
+                ? inHouseStays.length
+                : stayTab === 'upcoming'
+                  ? upcomingStays.length
+                  : recentStays.length
+            }
+            pageSize={10}
+            currentPage={staysPage}
+            onPageChange={setStaysPage}
+            itemName="stays"
+          />
         </section>
       )}
     </div>
